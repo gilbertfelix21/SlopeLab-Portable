@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlopeLab · Rainfall-induced stability</title>
+<style>
+:root{--ink:#15353c;--muted:#506a71;--line:#d8e3e3;--green:#007567;--sand:#fbf3df;--blue:#2c77ad}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f3f6f6;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#12353b;color:white}header>div,main{width:min(1240px,94vw);margin:auto}
+header>div,.row,.tools,.legend,.tabs{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header>div{min-height:68px;padding:10px 0}.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.6px}
+#mode{color:#b3cece;font-size:13px;border-left:1px solid #628086;padding-left:18px}.push{margin-left:auto}
+main{padding:24px 0 44px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,32px);letter-spacing:-1.1px;line-height:1.18;margin-bottom:7px}h2{font-size:18px;letter-spacing:-.3px}h3{font-size:15px}p,.small,small{color:var(--muted);font-size:13px}.sub{margin-top:8px}.right{text-align:right}
+button,select,input{font:inherit;border:1px solid #c9d8d9;padding:8px 12px;color:var(--ink);background:white;border-radius:7px;max-width:100%}
+select,input{font-size:14px}button{font-size:14px;font-weight:600;cursor:pointer}button:hover{background:#eaf4f3}button:disabled{opacity:.6;cursor:wait}button.solid{background:var(--green);color:white;border-color:var(--green)}button.solid:hover{background:#075249}
+header button{background:transparent;color:white;border-color:#779499}header button:hover{color:#fff;background:#24484c}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
+#metrics{margin:20px 0 10px}.metric{padding:16px 20px;position:relative;overflow:hidden}.metric:before{content:"";background:var(--color);position:absolute;left:0;top:0;bottom:0;width:4px}
+.metric strong{font-size:34px;line-height:1.35;letter-spacing:-1px}.metric b{font-size:14px}.metric small{font-size:12px}.metric .spark{width:32%;max-width:115px;height:42px}
+.tabs{gap:22px;border-bottom:1px solid #cddddd;margin:12px 0 18px;flex-wrap:nowrap;overflow:auto}
+.tabs button{border:none;color:var(--muted);white-space:nowrap;padding:13px 1px 12px;border-radius:0;background:transparent;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--green);border-color:var(--green)}.tabs button:hover{color:#12353b}
+.view>*+*,.stack>*+*{margin-top:16px}svg.chart{display:block;width:100%;height:auto;margin:10px 0 0;overflow:visible}
+svg text{font-family:inherit;fill:#4b6269;font-size:12px}svg .axis{font-weight:600;fill:#25474f}
+.legend{gap:14px;font-size:12px;color:var(--muted);margin-top:8px}.legend span{display:flex;align-items:center;gap:6px}.line{display:inline-block;height:3px;width:17px;border-radius:8px}
+input[type=range]{accent-color:var(--green);cursor:pointer;flex:1;padding:0;min-width:90px}
+.tools{gap:8px;justify-content:space-between;margin-top:12px}.tools label{font-size:13px;font-weight:600}
+.notice{padding:12px 16px;color:#754810;background:var(--sand);font-size:13px;border-left:3px solid #d29b35;border-radius:5px;margin:12px 0}
+.table{overflow:auto;max-height:410px;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:10px 13px;border-bottom:1px solid #e4ecec}th{position:sticky;top:0;background:#eff5f5;font-weight:600;color:#415e65;font-size:12px}td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:#f6fbfa}.pill{background:#e1f2ef;color:#12685f;border-radius:5px;padding:4px 9px;font-size:13px;font-weight:600}
+#back{position:fixed;inset:0;background:#10272c70;z-index:10}aside{background:white;max-width:min(455px,100vw);height:100%;padding:22px;overflow:auto;margin-left:auto}
+fieldset{border:1px solid var(--line);border-radius:9px;padding:12px;margin:18px 0}legend{font-size:15px;font-weight:600}fieldset label{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:13px;margin:7px 0}fieldset input{width:130px}
+footer{color:#567078;margin-top:22px;font-size:12px}.overflow{overflow:auto}#status{white-space:pre-wrap}
+[hidden]{display:none!important}
+@media(max-width:880px){.two,#sweeps{grid-template-columns:1fr}.metric{padding:12px}.metric .spark{display:none}.metric strong{font-size:27px}.grid{gap:10px}.tabs{gap:18px}}
+@media(max-width:650px){#metrics{grid-template-columns:1fr}.metric{display:flex;align-items:center;justify-content:space-between;gap:6px}.metric strong{font-size:22px}.metric b{font-size:12px}.metric small{font-size:11px}.metric .row{margin-left:auto}.card{padding:13px}.tabs{gap:15px}.tabs button{font-size:13px}#mode{display:none}.tools{flex-wrap:wrap}header>div{gap:8px}.brand{font-size:19px}.legend{gap:10px}header button{font-size:12px}svg text{font-size:14px}main{padding:16px 0}#sub{font-size:12px}}
+</style></head>
+<body>
+<header><div><div class="brand"><svg width="39" height="33" viewBox="0 0 42 35" aria-hidden="true"><path d="M2 23H10L27 5H40M2 29H13L30 11H40M5 34H16L33 17H40" stroke="#77dbbf" fill="none" stroke-width="3"/><path d="M3 4H16L3 18Z" fill="#eefcf8"/></svg>SlopeLab</div>
+<span id="mode"></span><button id="edit" class="push">Model inputs</button><button id="export">Export CSV ↓</button></div></header>
+<main>
+<div class="row"><div><h1>Rainfall-induced slope stability</h1><p id="sub"></p></div><div class="push right" id="clock"></div></div>
+<div id="status" class="notice" role="status" hidden></div>
+<div id="metrics" class="grid"></div>
+<nav class="tabs" aria-label="Results"><button data-page="0">Stability</button><button data-page="1">Seepage</button><button data-page="2">Parametric study</button><button data-page="3">Checks &amp; export</button></nav>
+<section class="view" id="v0">
+<div class="grid two"><div class="card">
+<div class="row"><h2>Critical slip surface</h2><span id="selected" class="pill push"></span></div>
+<div id="cross"></div>
+<div class="legend"><span><i class="line" style="background:#b84320"></i>Slip surface</span><span><i class="line" style="background:#2d7256"></i>Ground</span><span><i class="line" style="border-top:2px dashed var(--blue)"></i>Initial water table</span></div>
+<div class="tools"><select id="method" aria-label="Stability method"></select><p id="circle"></p></div>
+</div><div class="card"><div class="row"><h2>Factor of safety over time</h2><span id="phase" class="pill push"></span></div>
+<div id="timeline"></div><div class="tools"><label for="time">Time</label><input type="range" id="time" min="0" step="1"><b id="at"></b><button id="worst">Minimum</button></div></div></div>
+<div class="card"><div class="row"><h2>With and without rainfall</h2><p class="push">The no-rain case retains the initial water table and suction.</p></div><div id="comparison"></div></div>
+</section>
+<section id="v1" class="view" hidden>
+<div class="tools"><label>Station <select id="station"></select></label><label>Depth <select id="depth"><option value="1">Upper metre</option><option value="0">Full column</option></select></label><label>Selected time <select id="profileTime"></select></label></div>
+<div class="grid two"><div class="card"><h2>Pore-water pressure</h2><div id="profile"></div><p class="sub">Depth increases downward. Negative pressure indicates matric suction.</p></div>
+<div class="card"><h2>Water balance</h2><div id="water"></div><p class="sub" id="budget"></p></div></div><div class="card"><h2>Final cumulative depths by station</h2><div id="stations"></div></div></section>
+<section id="v2" class="view" hidden><div class="row"><h2>Minimum FOS across each simulation</h2><button id="runStudy" class="push" hidden>Run three sweeps</button></div><p id="studyInfo"></p><div id="sweeps" class="grid"></div><div class="card" id="studyTable"></div></section>
+<section id="v3" class="view" hidden><div class="card"><h2>Download calculation records</h2><div id="downloads" class="row sub"></div><p class="sub">The viewer samples depths for display. The local solver’s full CSV archive contains every depth node.</p></div>
+<div class="card"><h2>Convergence by method and time</h2><p id="diagnosis" class="sub"></p><div id="checktable"></div></div></section>
+<div class="notice" id="warnings"></div>
+<footer>Educational analysis only · Vertical Richards columns · Circular slip surfaces · Constant unit weight · No tension-crack model</footer>
+</main>
+<div hidden id="back"><aside role="dialog" aria-label="Model inputs"><div class="row"><h2>Model inputs</h2><button class="push" id="close">Close</button></div><p id="inputHint" class="sub"></p>
+<form id="form"><div id="fields"></div><button type="submit" id="compute" class="solid">Run analysis</button> <button type="button" id="reset">Defaults</button></form></aside></div>
+<script>
+'use strict';
+const fields=/*FIELDS*/null, live=/*LIVE*/false;
+let d=/*DATA*/null;
+const $=id=>document.getElementById(id), colors=['#00786c','#c15921','#6454b2','#337bb2','#62777d'], methods=['Bishop','Friction circle','Morgenstern-Price'];
+const fmt=(x,k=3)=>Number.isFinite(x)?x.toFixed(k):'—', short=x=>Number(x.toFixed(4)).toString(), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const options=a=>a.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join('');
+let page=0, busy=false;
+function table(h,rows){
+ return '<div class="table"><table><thead><tr>'+h.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+esc(t??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function line(x,y,a,b,color='#dfe8eb',width=1,extra=''){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>'}
+function label(x,y,t,anchor='middle',cls=''){return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" class="'+cls+'">'+esc(t)+'</text>'}
+function path(points,col,w=2.6,extra=''){return '<path d="'+points+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linejoin="round" stroke-linecap="round" '+extra+'/>'}
+function svg(body,w=540,h=288){return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>'}
+function plot(id,series,xTitle,yTitle,opts={}){
+ const all=series.flatMap(s=>s.p).filter(p=>p.every(Number.isFinite));
+ if(!all.length){$(id).innerHTML='<p>No converged values available.</p>';return}
+ const W=opts.small?390:540,H=opts.small?265:288,L=68,T=20,R=W-22,B=H-47;
+ const a=all.map(p=>p[0]),b=all.map(p=>p[1]);
+ let x0=opts.x0??Math.min(...a),x1=opts.x1??Math.max(...a),y0=opts.y0??Math.min(...b),y1=opts.y1??Math.max(...b);
+ if(x1===x0){x1+=.5;x0-=.5}
+ if(y1===y0){y1+=.01;y0-=.01}
+ if(!opts.flip){const pad=.1*(y1-y0); y0=opts.zero?Math.min(0,y0):y0-pad;y1+=pad}
+ const X=x=>L+(x-x0)/(x1-x0)*(R-L),Y=y=>opts.flip?T+(y-y0)/(y1-y0)*(B-T):B-(y-y0)/(y1-y0)*(B-T);
+ let s='';
+ if(opts.rain&&d.inputs.intensity>0&&d.inputs.duration>0){
+   s+='<rect x="'+L+'" y="'+T+'" width="'+(X(d.inputs.duration)-L)+'" height="'+(B-T)+'" fill="#e7f3fa"/>';
+   if(X(d.inputs.duration)>L+65)s+=label((L+X(d.inputs.duration))/2,13,'Rainfall');
+ }
+ for(let j=0;j<=4;j++){
+   let x=x0+(x1-x0)*j/4,y=y0+(y1-y0)*j/4;
+   s+=line(L,Y(y),R,Y(y))+line(X(x),T,X(x),B)+label(L-8,Y(y)+4,short(y),'end')+label(X(x),B+19,short(x));
+ }
+ s+=label((L+R)/2,H-4,xTitle,'middle','axis')+'<g transform="translate(14 '+((T+B)/2)+') rotate(-90)">'+label(0,0,yTitle,'middle','axis')+'</g>';
+ if(opts.at!=null)s+=line(X(opts.at),T,X(opts.at),B,'#405a62',1.3,'stroke-dasharray="4 4"');
+ let legend='';
+ series.forEach((set,i)=>{
+   let points='',start=true,dots='';const c=set.c||colors[i];
+   set.p.forEach(([x,y],j)=>{
+      if(!Number.isFinite(y)||!Number.isFinite(x)){start=true;return}
+      const xx=X(x),yy=Y(y);
+      points+=(start?'M':'L')+xx.toFixed(3)+' '+yy.toFixed(3);start=false;
+      if(opts.small||set.p.length<8||opts.at===x||j===set.p.length-1||j%Math.max(1,Math.ceil(set.p.length/80))===0){
+        const active=opts.small||set.p.length<8||opts.at===x;
+        dots+='<circle cx="'+xx+'" cy="'+yy+'" r="'+(active?4:5)+'" fill="'+c+'" fill-opacity="'+(active?1:0)+'" stroke="'+(active?'white':'none')+'"><title>'+esc(set.label+' · '+short(x)+' / '+short(y))+'</title></circle>';
+      }
+   });
+   if(points)s+=path(points,c,2.6,set.dash?'stroke-dasharray="5 4"':'')+dots;
+   legend+='<span><i class="line" style="background:'+c+'"></i>'+esc(set.label)+'</span>'
+ });
+ $(id).innerHTML=svg(s,W,H)+'<div class="legend">'+legend+'</div>';
+}
+function cross(r){
+ const p=d.inputs,h=p.height,b=h/Math.tan(Math.PI*p.angle/180),D=p.depth,x0=-h,x1=b+2*h;
+ const scale=Math.min(452/(x1-x0),202/(h+D)),X=x=>284+(x-(x0+x1)/2)*scale,Y=y=>130-(y-(h-D)/2)*scale;
+ const ground=x=>Math.min(h,Math.max(0,h*x/b));
+ let s='<defs><pattern id="soil" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="11" height="11" fill="#f1e8d4"/><circle cx="5" cy="6" r=".85" fill="#c2ad84"/></pattern></defs>';
+ const pts=a=>a.map(([x,y])=>X(x)+','+Y(y)).join(' ');
+ const surface=[[x0,0],[0,0],[b,h],[x1,h]];
+ for(let i=0;i<=4;i++){
+   let x=x0+i*(x1-x0)/4;
+   s+=line(X(x),21,X(x),242)+label(X(x),260,short(x));
+ }
+ for(let y of [-D,0,h]){
+   s+=line(56,Y(y),512,Y(y));
+   if(y!==-D||D*scale>=15)s+=label(48,Y(y)+4,short(y),'end');
+ }
+ s+='<polygon points="'+pts([...surface,[x1,-D],[x0,-D]])+'" fill="url(#soil)" stroke="#b9a881"/>';
+ s+='<rect x="'+X(x0)+'" y="'+Y(-p.water_table)+'" width="'+(X(x1)-X(x0))+'" height="'+((D-p.water_table)*scale)+'" fill="#90c7df" opacity=".48"/>';
+ if(r.fos!=null){
+  let a=[],top=[],slices='',base=x=>r.yc_m-Math.sqrt(Math.max(0,r.radius_m**2-(x-r.xc_m)**2));
+  for(let i=0;i<=160;i++){let x=r.left_m+(r.right_m-r.left_m)*i/160;a.push([x,base(x)]);top.push([x,ground(x)])}
+  for(let i=1;i<p.slices;i++){let x=r.left_m+(r.right_m-r.left_m)*i/p.slices;slices+=line(X(x),Y(ground(x)),X(x),Y(base(x)),'#c99166',.7)}
+  s+='<polygon points="'+pts(a.concat(top.reverse()))+'" fill="#f1bc84" opacity=".65"/>'+slices+'<polyline points="'+pts(a)+'" fill="none" stroke="#b84320" stroke-width="3"/>';
+ }
+ s+='<polyline points="'+pts(surface)+'" fill="none" stroke="#2d7256" stroke-width="3"/>';
+ s+=line(X(x0),Y(-p.water_table),X(x1),Y(-p.water_table),'#2772ae',2,'stroke-dasharray="7 4"');
+ s+=label(X(0)-5,Y(0)-10,'Toe','end','axis')+label(X(b)+4,Y(h)-10,'Crest','start','axis');
+ s+=label(284,283,'Horizontal distance (m)','middle','axis')+'<g transform="translate(14 132) rotate(-90)">'+label(0,0,'Elevation (m)','middle','axis')+'</g>';
+ $('cross').innerHTML=svg(s);
+}
+function focusMinimum(){
+ let t=d.comparison[+$('method').value].time_h;
+ $('time').value=String(Math.max(0,d.times.indexOf(t)));stability()
+}
+function stability(){
+ let t=d.times[+$('time').value],m=methods[+$('method').value],r=d.rows.find(r=>r.time_h===t&&r.method===m);
+ $('at').textContent=short(t)+' h';
+ $('selected').textContent=r.fos==null?'No convergence':'FOS '+fmt(r.fos,4);
+ $('phase').textContent=t===0?'Initial':!d.inputs.intensity||!d.inputs.duration?'No rain':t<d.inputs.duration?'During rain':t===d.inputs.duration?'Rain ends':'After rain';
+ $('circle').textContent=r.fos==null?'Search failed':('R '+fmt(r.radius_m,2)+' m · '+r.failed_arcs+' failed arcs'+(r.tension?' · Tension':''));
+ cross(r);
+ plot('timeline',methods.map(m=>({label:m,p:d.rows.filter(q=>q.method===m).map(q=>[q.time_h,q.fos])})),'Elapsed time (h)','Factor of safety',{at:t,rain:true});
+ $('comparison').innerHTML=table(['Method','No rain','Rain end','Final','Minimum','Change','Time of min'],d.comparison.map(r=>[r.method,...[r.no_rain,r.rain_end,r.final,r.minimum,r.change].map(v=>fmt(v,4)),r.time_h==null?'—':short(r.time_h)+' h']))
+}
+function flow(){
+ let c=d.stations[+$('station').value],zmax=+$('depth').value?Math.min(1,c.z.at(-1)):c.z.at(-1);
+ let selected=[...new Set([0,+$('profileTime').value,d.times.indexOf(d.inputs.duration),d.times.length-1])].filter(j=>j>=0).sort((a,b)=>a-b);
+ let curves=selected.map(j=>{
+   let pts=c.z.map((z,i)=>[c.u[j][i],z]).filter(p=>p[1]<=zmax);
+   if(pts.at(-1)[1]<zmax){
+     let i=pts.length,w=(zmax-c.z[i-1])/(c.z[i]-c.z[i-1]);
+     pts.push([c.u[j][i-1]*(1-w)+c.u[j][i]*w,zmax]);
+   }
+   return {label:short(d.times[j])+' h',p:pts};
+ });
+ plot('profile',curves,'Pore-water pressure (kPa)','Depth (m)',{flip:true,y0:0,y1:zmax});
+ let lines=[['Rain',d.rain],['Infiltration',c.intake],['Runoff',c.runoff],['Storage change',c.storage],['Base outflow',c.outflow]];
+ plot('water',lines.map(([name,v],k)=>({label:name,p:d.times.map((t,i)=>[t,v[i]]),dash:k===3})),'Elapsed time (h)','Cumulative water (mm)',{zero:true,rain:true});
+ $('budget').textContent='Peak absolute balance error at this station is '+Math.max(...c.balance.map(Math.abs)).toExponential(2)+' mm.';
+ $('stations').innerHTML=table(['Station x (m)','Rain (mm)','Intake (mm)','Runoff (mm)','Storage Δ (mm)','Base outflow (mm)','Retries'],d.stations.map(a=>[short(a.x),short(d.rain.at(-1)),fmt(a.intake.at(-1)),fmt(a.runoff.at(-1)),fmt(a.storage.at(-1)),a.outflow.at(-1).toPrecision(3),a.retries]));
+}
+function sweeps(){
+ const names={intensity:'Intensity (mm/h)',duration:'Duration (h)',angle:'Slope angle (°)'};
+ $('runStudy').hidden=!live;
+ $('studyInfo').textContent='One variable changes per run. Each point is the lowest FOS over all output times for that case. '+(d.study.length?'See the table for convergence flags.':'No study results yet.');
+ $('sweeps').innerHTML='';$('studyTable').hidden=!d.study.length;
+ if(!d.study.length)return;
+ $('sweeps').innerHTML=Object.keys(names).map(k=>'<div class="card"><h3>'+names[k]+'</h3><div id="s_'+k+'"></div></div>').join('');
+ for(let k in names){
+  let curves=methods.map(m=>({label:m,p:d.study.filter(a=>a.parameter===k&&a.method===m).map(a=>[a.value,a.minimum])}));
+  plot('s_'+k,curves,names[k],'Minimum FOS',{small:true});
+ }
+ $('studyTable').innerHTML=table(['Parameter','Value','Method','Minimum','Time (h)','Failed solves','Status'],d.study.map(a=>[names[a.parameter],short(a.value),a.method,fmt(a.minimum,4),a.time_h==null?'—':short(a.time_h),a.failed_arcs,a.error||[a.edge?'Grid edge':'',a.tension?'Tension':'',a.failed_arcs?'Partial search':''].filter(Boolean).join(' · ')||'Converged']));
+}
+function download(name,content,type){
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([content],{type}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function csv(name,rows){
+ if(!rows.length)return;
+ const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+ const quote=x=>'"'+String(x??'').replaceAll('"','""')+'"';
+ download(name+'.csv',[cols.join(','),...rows.map(r=>cols.map(k=>quote(r[k])).join(','))].join('\r\n'),'text/csv;charset=utf-8')
+}
+function checks(){
+ let actions=[
+ ['FOS history',()=>csv('fos',d.rows)],['Comparison',()=>csv('comparison',d.comparison)],
+ ['Water balance',()=>csv('balance',d.stations.flatMap(c=>d.times.map((t,i)=>({x_m:c.x,time_h:t,rain_mm:d.rain[i],intake_mm:c.intake[i],runoff_mm:c.runoff[i],base_outflow_mm:c.outflow[i],storage_change_mm:c.storage[i],error_mm:c.balance[i]}))))],
+ ['Sampled profiles',()=>csv('pressure',d.stations.flatMap(c=>d.times.flatMap((t,j)=>c.z.map((z,i)=>({x_m:c.x,time_h:t,depth_m:z,u_kPa:c.u[j][i]})))))],
+ ['Inputs JSON',()=>download('inputs.json',JSON.stringify(d.inputs,null,2),'application/json')]];
+ if(d.study.length)actions.push(['Study CSV',()=>csv('study',d.study)]);
+ if(live)actions.unshift(['Full CSV archive',async()=>{try{const resp=await fetch('/archive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:d.inputs,include:!!d.study.length})});if(!resp.ok)throw Error(await resp.text());download('SlopeLab_CSV.zip',await resp.blob(),'application/zip')}catch(e){message(e.message)}}]);
+ $('downloads').innerHTML='';
+ for(let [txt,fn] of actions){let btn=document.createElement('button');btn.textContent=txt;btn.onclick=fn;$('downloads').append(btn)}
+ $('diagnosis').textContent=d.trials+' trial circles · '+d.eligible+' eligible arcs · '+d.inputs.slices+' slices · '+d.backend+' solver · '+d.stations.reduce((s,c)=>s+c.retries,0)+' recovered substeps · Peak balance error '+d.maxerr.toExponential(3)+' mm.';
+ $('checktable').innerHTML=table(['Time (h)','Method','FOS','Failed arcs','Failure reason','Tension','Grid edge','Residual','Centre x (m)','Centre y (m)','Radius (m)'],d.rows.map(a=>[short(a.time_h),a.method,fmt(a.fos,5),a.failed_arcs,a.failures||'—',a.fos==null?'—':a.tension?'Yes':'No',a.fos==null?'—':a.edge?'Yes':'No',a.residual?.toExponential(2),fmt(a.xc_m),fmt(a.yc_m),fmt(a.radius_m)]))
+}
+function switchPage(i){
+ page=i;
+ document.querySelectorAll('[data-page]').forEach((b,k)=>{b.setAttribute('aria-selected',String(i===k));$('v'+k).hidden=k!==i});
+ [stability,flow,sweeps,checks][page]();
+}
+function spark(m,i){
+ const vals=d.rows.filter(a=>a.method===m).map(a=>a.fos);
+ const finite=vals.filter(Number.isFinite);if(!finite.length)return '';
+ let min=Math.min(...finite),range=Math.max(...finite)-min,points='',start=true;
+ vals.forEach((v,j)=>{if(v==null){start=true;return}points+=(start?'M':'L')+(3+99*j/(vals.length-1))+' '+(range?35-29*(v-min)/range:20);start=false});
+ return '<svg class="spark" viewBox="0 0 106 40" aria-hidden="true">'+path(points,colors[i],2.3)+'</svg>';
+}
+function refresh(){
+ let p=d.inputs;
+ $('sub').textContent=short(p.height)+' m slope at '+fmt(p.angle,2)+'°  ·  '+short(p.intensity)+' mm/h for '+short(p.duration)+' h  ·  '+short(p.post)+' h after rain';
+ $('clock').innerHTML='<b>'+short(d.rain.at(-1))+' mm rainfall</b><p>'+d.eligible.toLocaleString()+' arcs per time · '+d.times.length+' times</p>';
+ $('metrics').innerHTML=d.comparison.map((r,i)=>'<div class="card metric" style="--color:'+colors[i]+'"><b>'+r.method+'</b><div class="row"><strong>'+fmt(r.minimum,4)+'</strong><small>min FOS</small><span class="push"></span>'+spark(r.method,i)+'</div><small>'+(r.minimum==null?'No solution':'At '+short(r.time_h)+' h · '+(r.change==null?'No baseline':fmt(r.change,4)+' vs no rain'))+'</small></div>').join('');
+ $('method').innerHTML=options(methods);$('method').value='2';$('time').max=d.times.length-1;
+ $('time').value=String(Math.max(0,d.times.indexOf(d.comparison[2].time_h)));
+ $('station').innerHTML=options(d.stations.map((c,i)=>'x = '+short(c.x)+' m'+(i===1?' · Toe':i===d.stations.length-2?' · Crest':'')));
+ $('station').value=String(Math.floor(d.stations.length/2));
+ $('profileTime').innerHTML=options(d.times.map(t=>short(t)+' h'));
+ $('profileTime').value=String(Math.max(0,d.times.findIndex(t=>t>=p.duration/2)));
+ const issues=d.comparison.filter(a=>a.failed_arcs).map(a=>a.method+' had '+a.failed_arcs.toLocaleString()+' failed arc solves over '+d.rows.filter(r=>r.method===a.method&&r.failed_arcs).length+' time points. Minima use converged arcs only.');
+ if(d.rows.some(a=>a.fos==null))issues.push('Gaps indicate times without a converged solution.');
+ if(d.rows.some(a=>a.tension))issues.push('Some critical arcs show tensile contact.');
+ if(d.rows.some(a=>a.edge))issues.push('At least one critical centre is on the search boundary.');
+ if(d.comparison.some(a=>a.time_h===d.times.at(-1)))issues.push('A minimum occurs at the last sample. Extend the post-rain period to check for a later minimum.');
+ $('warnings').textContent=issues.join(' ');$('warnings').hidden=!issues.length;
+ switchPage(page);
+}
+function edit(defaults=false){
+ $('fields').innerHTML=Object.entries(fields).map(([name,list])=>'<fieldset><legend>'+name+'</legend>'+list.map(([key,label,v,lo,hi,step])=>'<label>'+label+'<input type="number" name="'+key+'" value="'+(defaults?v:d.inputs[key])+'" required min="'+lo+'" max="'+hi+'" step="'+(['columns','centers','slices','radii'].includes(key)?1:'any')+'" '+(live?'':'readonly')+'></label>').join('')+'</fieldset>').join('');
+ $('back').hidden=false;$('compute').hidden=$('reset').hidden=!live;
+ $('inputHint').textContent=live?'Edit the parameters and run again. The water table is measured from the toe.':'These inputs produced the saved results. Use the local Python app to change them and recalculate.'
+}
+function message(s){$('status').hidden=!s;$('status').textContent=s}
+async function request(values,include){
+ if(busy||!live)return;
+ busy=true;$('runStudy').disabled=$('edit').disabled=true;
+ message(include?'Running the three parameter sweeps. The previous results remain visible.':'Solving infiltration and searching slip circles. Previous results remain visible.');
+ try{
+  const resp=await fetch('/solve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values,include})});
+  if(!resp.ok)throw Error(await resp.text());
+  d=await resp.json();page=include?2:0;refresh();message('')
+ }catch(err){message('Calculation failed. Previous results retained. '+err.message)}
+ finally{busy=false;$('runStudy').disabled=$('edit').disabled=false}
+}
+$('mode').textContent=live?'Local solver':'Saved analysis · Offline';
+$('edit').onclick=()=>edit();$('reset').onclick=()=>edit(true);$('close').onclick=()=>{$('back').hidden=true};
+$('form').onsubmit=e=>{e.preventDefault();if(!live)return;let params={};for(let [k,v] of new FormData(e.target))params[k]=Number(v);$('back').hidden=true;request(params,false)};
+$('runStudy').onclick=()=>request(d.inputs,true);
+$('method').onchange=focusMinimum;$('worst').onclick=focusMinimum;$('time').oninput=stability;
+$('station').onchange=$('depth').onchange=$('profileTime').onchange=flow;
+$('export').onclick=()=>switchPage(3);
+document.querySelectorAll('[data-page]').forEach((b,i)=>b.onclick=()=>switchPage(i));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('back').hidden=true});
+refresh();
+</script></body></html>
